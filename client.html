@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Готель «Смерека» — бронювання номерів</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__mark" aria-hidden="true">С</span>
+        <span class="brand__name">Готель «Смерека»</span>
+      </a>
+      <nav class="site-nav" aria-label="Головна навігація">
+        <a href="#rooms">Номери</a>
+        <a href="#booking">Бронювання</a>
+        <a href="#status">Статус заявки</a>
+        <a href="admin.html" class="site-nav__admin">Для адміністратора</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <h1>Оберіть номер і забронюйте його онлайн</h1>
+      <p>Адміністратор підтвердить заявку, а її статус можна перевірити нижче за номером заявки та телефоном.</p>
+    </section>
+
+    <div class="layout">
+      <section id="rooms" class="panel" aria-labelledby="rooms-title">
+        <div class="panel__head">
+          <h2 id="rooms-title">Доступні номери</h2>
+          <button type="button" class="btn btn--ghost" id="reload-rooms">Оновити</button>
+        </div>
+
+        <form id="room-filters" class="filters" aria-label="Фільтри номерів">
+          <label>Категорія
+            <select name="type">
+              <option value="">Усі</option>
+              <option value="standard">Стандарт</option>
+              <option value="comfort">Комфорт</option>
+              <option value="family">Сімейний</option>
+              <option value="suite">Люкс</option>
+            </select>
+          </label>
+          <label>Гостей, від
+            <input type="number" name="minCapacity" min="1" max="10" step="1" inputmode="numeric" placeholder="1">
+          </label>
+          <label>Ціна за добу, до (грн)
+            <input type="number" name="maxPrice" min="1" step="100" inputmode="numeric" placeholder="4000">
+          </label>
+          <label>Сортування
+            <select name="sort">
+              <option value="number">За номером кімнати</option>
+              <option value="price_asc">Ціна: від нижчої</option>
+              <option value="price_desc">Ціна: від вищої</option>
+            </select>
+          </label>
+        </form>
+
+        <div id="rooms-message" class="message" role="status" aria-live="polite" hidden></div>
+        <div id="rooms-list" class="room-list" aria-busy="false"></div>
+      </section>
+
+      <section id="booking" class="panel panel--sticky" aria-labelledby="booking-title">
+        <h2 id="booking-title">Заявка на бронювання</h2>
+        <form id="booking-form" novalidate>
+          <div class="field">
+            <label for="roomId">Номер</label>
+            <select id="roomId" name="roomId" required>
+              <option value="">Оберіть номер</option>
+            </select>
+            <p class="field__error" data-error-for="roomId"></p>
+            <p class="field__error" data-error-for="room"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="checkIn">Заїзд</label>
+              <input id="checkIn" type="date" name="checkIn" required>
+              <p class="field__error" data-error-for="checkIn"></p>
+            </div>
+            <div class="field">
+              <label for="checkOut">Виїзд</label>
+              <input id="checkOut" type="date" name="checkOut" required>
+              <p class="field__error" data-error-for="checkOut"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="guests">Кількість гостей</label>
+            <input id="guests" type="number" name="guests" min="1" max="10" step="1" value="1" inputmode="numeric" required>
+            <p class="field__error" data-error-for="guests"></p>
+          </div>
+
+          <div class="field">
+            <label for="guestName">Ім’я та прізвище</label>
+            <input id="guestName" type="text" name="guestName" autocomplete="name" required>
+            <p class="field__error" data-error-for="guestName"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="phone">Телефон</label>
+              <input id="phone" type="tel" name="phone" autocomplete="tel" placeholder="+380501234567" required>
+              <p class="field__error" data-error-for="phone"></p>
+            </div>
+            <div class="field">
+              <label for="email">Електронна пошта <span class="hint">(не обов’язково)</span></label>
+              <input id="email" type="email" name="email" autocomplete="email">
+              <p class="field__error" data-error-for="email"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="comment">Побажання <span class="hint">(не обов’язково)</span></label>
+            <textarea id="comment" name="comment" rows="2" maxlength="300"></textarea>
+            <p class="field__error" data-error-for="comment"></p>
+          </div>
+
+          <p class="price-preview" aria-live="polite">Вартість проживання: <output id="price-preview">—</output></p>
+
+          <button type="submit" class="btn btn--primary btn--wide" id="booking-submit">Надіслати заявку</button>
+          <div id="booking-message" class="message" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+    </div>
+
+    <section id="status" class="panel" aria-labelledby="status-title">
+      <h2 id="status-title">Статус заявки</h2>
+      <form id="status-form" class="status-form" novalidate>
+        <div class="field">
+          <label for="statusId">Номер заявки</label>
+          <input id="statusId" type="text" name="statusId" inputmode="numeric" placeholder="Наприклад, 6" required>
+        </div>
+        <div class="field">
+          <label for="statusPhone">Телефон із заявки</label>
+          <input id="statusPhone" type="tel" name="statusPhone" placeholder="+380501234567" required>
+        </div>
+        <div class="status-form__actions">
+          <button type="submit" class="btn btn--primary">Показати статус</button>
+          <button type="button" class="btn btn--ghost" id="status-refresh" disabled>Оновити</button>
+        </div>
+      </form>
+      <div id="status-message" class="message" role="status" aria-live="polite" hidden></div>
+      <div id="status-result" class="status-card" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Курсовий проєкт. Автор: Володимир Семкулич, група ІС-23-01. Усі дані навчальні, вигадані.</p>
+  </footer>
+
+  <script type="module" src="js/client.js"></script>
+</body>
+</html>
