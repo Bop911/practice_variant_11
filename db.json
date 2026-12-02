@@ -1,0 +1,189 @@
+{
+  "rooms": [
+    {
+      "id": 1,
+      "number": "101",
+      "type": "standard",
+      "capacity": 2,
+      "pricePerNight": 1200,
+      "floor": 1,
+      "description": "Затишний номер із двоспальним ліжком і виглядом на подвір’я.",
+      "amenities": ["Wi-Fi", "Телевізор", "Душ"],
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "number": "102",
+      "type": "standard",
+      "capacity": 2,
+      "pricePerNight": 1200,
+      "floor": 1,
+      "description": "Стандартний номер із двома окремими ліжками.",
+      "amenities": ["Wi-Fi", "Телевізор", "Душ"],
+      "isActive": true
+    },
+    {
+      "id": 3,
+      "number": "104",
+      "type": "standard",
+      "capacity": 1,
+      "pricePerNight": 900,
+      "floor": 1,
+      "description": "Одномісний номер для ділових поїздок. Тимчасово закритий на ремонт.",
+      "amenities": ["Wi-Fi", "Письмовий стіл"],
+      "isActive": false
+    },
+    {
+      "id": 4,
+      "number": "201",
+      "type": "comfort",
+      "capacity": 3,
+      "pricePerNight": 1800,
+      "floor": 2,
+      "description": "Просторий номер із балконом, робочою зоною та міні-холодильником.",
+      "amenities": ["Wi-Fi", "Кондиціонер", "Балкон", "Міні-холодильник"],
+      "isActive": true
+    },
+    {
+      "id": 5,
+      "number": "202",
+      "type": "comfort",
+      "capacity": 2,
+      "pricePerNight": 1700,
+      "floor": 2,
+      "description": "Номер підвищеного комфорту з кондиціонером і кавовою станцією.",
+      "amenities": ["Wi-Fi", "Кондиціонер", "Кавова станція"],
+      "isActive": true
+    },
+    {
+      "id": 6,
+      "number": "203",
+      "type": "family",
+      "capacity": 4,
+      "pricePerNight": 2400,
+      "floor": 2,
+      "description": "Сімейний номер із двома спальнями та дитячим ліжечком за запитом.",
+      "amenities": ["Wi-Fi", "Кондиціонер", "Дві спальні", "Дитяче ліжечко"],
+      "isActive": true
+    },
+    {
+      "id": 7,
+      "number": "301",
+      "type": "suite",
+      "capacity": 2,
+      "pricePerNight": 3200,
+      "floor": 3,
+      "description": "Люкс із вітальнею, ванною кімнатою та панорамним вікном на гори.",
+      "amenities": ["Wi-Fi", "Кондиціонер", "Ванна", "Панорамне вікно", "Сейф"],
+      "isActive": true
+    },
+    {
+      "id": 8,
+      "number": "302",
+      "type": "suite",
+      "capacity": 3,
+      "pricePerNight": 3900,
+      "floor": 3,
+      "description": "Найбільший люкс готелю з окремою вітальнею й оглядовою терасою.",
+      "amenities": ["Wi-Fi", "Кондиціонер", "Тераса", "Ванна", "Сейф", "Сніданок"],
+      "isActive": true
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1,
+      "roomId": 1,
+      "guestName": "Олена Коваленко",
+      "phone": "+380501234567",
+      "email": "olena.kovalenko@example.com",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-08",
+      "guests": 2,
+      "nights": 3,
+      "totalPrice": 3600,
+      "comment": "Тихий номер, пізнє заселення.",
+      "status": "confirmed",
+      "createdAt": "2026-11-28T10:15:00.000Z",
+      "history": [
+        { "status": "new", "at": "2026-11-28T10:15:00.000Z" },
+        { "status": "confirmed", "at": "2026-11-28T12:40:00.000Z" }
+      ]
+    },
+    {
+      "id": 2,
+      "roomId": 4,
+      "guestName": "Андрій Мельник",
+      "phone": "+380671112233",
+      "email": "andrii.melnyk@example.com",
+      "checkIn": "2026-12-10",
+      "checkOut": "2026-12-14",
+      "guests": 3,
+      "nights": 4,
+      "totalPrice": 7200,
+      "comment": "",
+      "status": "new",
+      "createdAt": "2026-11-30T16:05:00.000Z",
+      "history": [
+        { "status": "new", "at": "2026-11-30T16:05:00.000Z" }
+      ]
+    },
+    {
+      "id": 3,
+      "roomId": 7,
+      "guestName": "Ірина Бойко",
+      "phone": "+380931234500",
+      "email": "iryna.boiko@example.com",
+      "checkIn": "2026-11-20",
+      "checkOut": "2026-11-23",
+      "guests": 2,
+      "nights": 3,
+      "totalPrice": 9600,
+      "comment": "Річниця весілля.",
+      "status": "checked_out",
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "history": [
+        { "status": "new", "at": "2026-11-10T09:00:00.000Z" },
+        { "status": "confirmed", "at": "2026-11-10T11:30:00.000Z" },
+        { "status": "checked_in", "at": "2026-11-20T14:10:00.000Z" },
+        { "status": "checked_out", "at": "2026-11-23T11:05:00.000Z" }
+      ]
+    },
+    {
+      "id": 4,
+      "roomId": 6,
+      "guestName": "Сергій Шевчук",
+      "phone": "+380632223344",
+      "email": "serhii.shevchuk@example.com",
+      "checkIn": "2026-12-20",
+      "checkOut": "2026-12-27",
+      "guests": 4,
+      "nights": 7,
+      "totalPrice": 16800,
+      "comment": "Двоє дітей віком п’ять і вісім років.",
+      "status": "new",
+      "createdAt": "2026-12-01T08:20:00.000Z",
+      "history": [
+        { "status": "new", "at": "2026-12-01T08:20:00.000Z" }
+      ]
+    },
+    {
+      "id": 5,
+      "roomId": 2,
+      "guestName": "Марія Ткачук",
+      "phone": "+380991001010",
+      "email": "maria.tkachuk@example.com",
+      "checkIn": "2026-12-02",
+      "checkOut": "2026-12-04",
+      "guests": 1,
+      "nights": 2,
+      "totalPrice": 2400,
+      "comment": "",
+      "status": "cancelled",
+      "createdAt": "2026-11-29T18:45:00.000Z",
+      "history": [
+        { "status": "new", "at": "2026-11-29T18:45:00.000Z" },
+        { "status": "cancelled", "at": "2026-11-30T09:10:00.000Z" }
+      ]
+    }
+  ]
+}
