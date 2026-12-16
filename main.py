@@ -11,7 +11,7 @@ def _load(filename, name):
     return module
 
 
-services = _load("services(1).py", "services")
+services = _load("services.py", "services")
 
 
 def print_menu():

@@ -1,53 +1,39 @@
-"""Моделі даних системи обліку перевірок пожежної безпеки."""
-
-from dataclasses import dataclass
-from datetime import date
+"""Класи предметної області: пожежний об'єкт та інспектор."""
 
 
-@dataclass
-class InspectionObject:
-    """Об'єкт, що підлягає перевірці."""
+class FireObject:
+    def __init__(self, obj_id, name, address, risk_level):
+        self.id = obj_id
+        self.name = name
+        self.address = address
+        self.risk_level = risk_level
 
-    id: int
-    name: str
-    address: str
-    owner: str
-    category_risk: str
-    registered_date: date
+    def __str__(self):
+        return (f"[ID {self.id}] {self.name} | адреса: {self.address} "
+                f"| рівень ризику: {self.risk_level}")
 
 
-@dataclass
 class Inspector:
-    """Працівник, який проводить перевірки."""
+    def __init__(self, inspector_id, full_name, rank):
+        self.id = inspector_id
+        self.full_name = full_name
+        self.rank = rank
 
-    id: int
-    full_name: str
-    position: str
-    phone: str
+    def __str__(self):
+        return f"[ID {self.id}] {self.full_name} ({self.rank})"
 
 
-@dataclass
 class Inspection:
-    """Запланована або проведена перевірка."""
+    """Перевірка пожежного об'єкта інспектором."""
 
-    id: int
-    object_id: int
-    inspector_id: int
-    planned_date: date
-    type: str
-    status: str = "запланована"
-    actual_date: date | None = None
-    result: str = ""
+    def __init__(self, inspection_id, fire_object, inspector, date):
+        self.id = inspection_id
+        self.fire_object = fire_object
+        self.inspector = inspector
+        self.date = date
+        self.status = "запланована"
 
-
-@dataclass
-class Violation:
-    """Порушення, виявлене під час перевірки."""
-
-    id: int
-    inspection_id: int
-    description: str
-    regulation_ref: str
-    deadline: date
-    status: str = "виявлено"
-    fixed_date: date | None = None
+    def __str__(self):
+        return (f"[ID {self.id}] об'єкт: {self.fire_object.name} | "
+                f"інспектор: {self.inspector.full_name} | "
+                f"дата: {self.date} | статус: {self.status}")

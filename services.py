@@ -12,7 +12,7 @@ def _load(filename, name):
     return module
 
 
-_models = _load("models(1).py", "models")
+_models = _load("models.py", "models")
 FireObject = _models.FireObject
 Inspector = _models.Inspector
 Inspection = _models.Inspection
