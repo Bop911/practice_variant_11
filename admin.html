@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Готель «Смерека» — панель адміністратора</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__mark" aria-hidden="true">С</span>
+        <span class="brand__name">Готель «Смерека» · адміністратор</span>
+      </a>
+      <nav class="site-nav" aria-label="Головна навігація">
+        <a href="client.html">Сторінка гостя</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="tabs" role="tablist" aria-label="Розділи панелі">
+      <button type="button" role="tab" id="tab-bookings" aria-controls="panel-bookings" aria-selected="true">Заявки</button>
+      <button type="button" role="tab" id="tab-rooms" aria-controls="panel-rooms" aria-selected="false" tabindex="-1">Номери</button>
+      <button type="button" role="tab" id="tab-report" aria-controls="panel-report" aria-selected="false" tabindex="-1">Звіт</button>
+    </div>
+
+    <div id="admin-message" class="message" role="status" aria-live="polite" hidden></div>
+
+    <!-- Заявки -->
+    <section id="panel-bookings" class="panel" role="tabpanel" aria-labelledby="tab-bookings">
+      <div class="panel__head">
+        <h2>Заявки на бронювання</h2>
+        <div class="panel__actions">
+          <button type="button" class="btn btn--ghost" id="reload-bookings">Оновити</button>
+          <button type="button" class="btn btn--ghost" id="export-csv">Експорт у CSV</button>
+        </div>
+      </div>
+      <form id="booking-filters" class="filters" aria-label="Фільтри заявок">
+        <label>Статус
+          <select name="status">
+            <option value="">Усі</option>
+            <option value="new">Нова</option>
+            <option value="confirmed">Підтверджена</option>
+            <option value="checked_in">Гість проживає</option>
+            <option value="checked_out">Виселено</option>
+            <option value="cancelled">Скасована</option>
+          </select>
+        </label>
+        <label>Прізвище гостя
+          <input type="search" name="guestName" placeholder="Пошук за іменем">
+        </label>
+        <label>Сортування
+          <select name="sort">
+            <option value="created_desc">Спочатку нові</option>
+            <option value="created_asc">Спочатку старі</option>
+            <option value="checkin_asc">За датою заїзду</option>
+          </select>
+        </label>
+      </form>
+      <div id="bookings-table" class="table-wrap" aria-busy="false"></div>
+    </section>
+
+    <!-- Номери -->
+    <section id="panel-rooms" class="panel" role="tabpanel" aria-labelledby="tab-rooms" hidden>
+      <div class="panel__head">
+        <h2>Номери готелю</h2>
+        <button type="button" class="btn btn--ghost" id="reload-rooms">Оновити</button>
+      </div>
+      <div class="rooms-admin">
+        <form id="room-form" class="room-form" novalidate>
+          <h3 id="room-form-title">Новий номер</h3>
+          <input type="hidden" name="id">
+          <div class="field-row">
+            <div class="field">
+              <label for="r-number">Номер кімнати</label>
+              <input id="r-number" name="number" type="text" maxlength="6" required>
+              <p class="field__error" data-error-for="number"></p>
+            </div>
+            <div class="field">
+              <label for="r-type">Категорія</label>
+              <select id="r-type" name="type" required>
+                <option value="standard">Стандарт</option>
+                <option value="comfort">Комфорт</option>
+                <option value="family">Сімейний</option>
+                <option value="suite">Люкс</option>
+              </select>
+              <p class="field__error" data-error-for="type"></p>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="r-capacity">Місткість, осіб</label>
+              <input id="r-capacity" name="capacity" type="number" min="1" max="10" step="1" value="2" required>
+              <p class="field__error" data-error-for="capacity"></p>
+            </div>
+            <div class="field">
+              <label for="r-price">Ціна за добу, грн</label>
+              <input id="r-price" name="pricePerNight" type="number" min="1" step="1" required>
+              <p class="field__error" data-error-for="pricePerNight"></p>
+            </div>
+            <div class="field">
+              <label for="r-floor">Поверх</label>
+              <input id="r-floor" name="floor" type="number" min="0" max="50" step="1" value="1" required>
+              <p class="field__error" data-error-for="floor"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="r-description">Опис</label>
+            <textarea id="r-description" name="description" rows="2" maxlength="300"></textarea>
+            <p class="field__error" data-error-for="description"></p>
+          </div>
+          <div class="field">
+            <label for="r-amenities">Зручності <span class="hint">(через кому)</span></label>
+            <input id="r-amenities" name="amenities" type="text" placeholder="Wi-Fi, Кондиціонер, Балкон">
+          </div>
+          <label class="check">
+            <input type="checkbox" name="isActive" checked>
+            <span>Доступний для бронювання</span>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" id="room-save">Додати номер</button>
+            <button type="button" class="btn btn--ghost" id="room-cancel" hidden>Скасувати редагування</button>
+          </div>
+          <div id="room-message" class="message" role="status" aria-live="polite" hidden></div>
+        </form>
+        <div id="rooms-table" class="table-wrap" aria-busy="false"></div>
+      </div>
+    </section>
+
+    <!-- Звіт -->
+    <section id="panel-report" class="panel" role="tabpanel" aria-labelledby="tab-report" hidden>
+      <div class="panel__head">
+        <h2>Підсумкові показники</h2>
+        <button type="button" class="btn btn--ghost" id="reload-report">Оновити</button>
+      </div>
+      <div id="report-content" aria-busy="false"></div>
+    </section>
+  </main>
+
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <form method="dialog" class="dialog__body">
+      <h2 id="confirm-title">Підтвердіть дію</h2>
+      <p id="confirm-text"></p>
+      <div class="form-actions">
+        <button type="submit" value="confirm" class="btn btn--danger" id="confirm-yes">Підтвердити</button>
+        <button type="submit" value="cancel" class="btn btn--ghost" id="confirm-no">Не виконувати</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <p>Курсовий проєкт. Автор: Володимир Семкулич, група ІС-23-01. Сторінка не має серверного захисту доступу: це навчальна версія.</p>
+  </footer>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
