@@ -41,7 +41,9 @@ def main():
             services.edit_object_from_console()
         elif choice == "8":
             services.delete_object_from_console()
-        elif choice in ("4", "5", "6"):
+        elif choice == "4":
+            services.schedule_inspection_from_console()
+        elif choice in ("5", "6"):
             print("Функція буде реалізована пізніше")
         elif choice == "0":
             print("Роботу програми завершено.")

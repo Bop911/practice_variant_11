@@ -1,6 +1,7 @@
 """Логіка роботи з об'єктами: зберігання у списку Python, додавання, перегляд."""
 import importlib.util
 import os
+from datetime import date, datetime
 
 
 def _load(filename, name):
@@ -11,10 +12,21 @@ def _load(filename, name):
     return module
 
 
-FireObject = _load("models(1).py", "models").FireObject
+_models = _load("models(1).py", "models")
+FireObject = _models.FireObject
+Inspector = _models.Inspector
+Inspection = _models.Inspection
 
 objects = []      # сховище об'єктів (список Python)
 _next_id = 1      # лічильник ідентифікаторів
+
+# Інспектори (приклади) та перевірки
+inspectors = [
+    Inspector(1, "Коваленко Іван Петрович", "майор"),
+    Inspector(2, "Шевченко Олена Миколаївна", "капітан"),
+]
+inspections = []
+_next_inspection_id = 1
 
 
 def add_object(name, address, risk_level):
@@ -106,6 +118,11 @@ def delete_object_from_console():
         print("Видалення заборонено: об'єкт має високий рівень ризику. "
               "Спочатку змініть рівень ризику через редагування.")
         return
+    # Цілісність даних: не можна видаляти об'єкт із запланованою перевіркою.
+    if any(i.fire_object is obj and i.status == "запланована"
+           for i in inspections):
+        print("Видалення заборонено: для об'єкта є запланована перевірка.")
+        return
     print("Буде видалено:", obj)
     answer = input("Підтвердити видалення? (так/ні): ").strip().lower()
     if answer == "так":
@@ -113,3 +130,57 @@ def delete_object_from_console():
         print("Об'єкт видалено.")
     else:
         print("Видалення скасовано.")
+
+
+def schedule_inspection(obj_id, inspector_id, date_text):
+    """Бізнес-процес: планування перевірки. Повертає (перевірка, помилка)."""
+    global _next_inspection_id
+    # Передумова 1: об'єкт існує
+    obj = find_object(obj_id)
+    if obj is None:
+        return None, f"Об'єкт з ID {obj_id} не знайдено."
+    # Передумова 2: інспектор існує
+    inspector = next((i for i in inspectors if i.id == inspector_id), None)
+    if inspector is None:
+        return None, f"Інспектора з ID {inspector_id} не знайдено."
+    # Бізнес-обмеження 1: коректна дата, не в минулому
+    try:
+        when = datetime.strptime(date_text, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Некоректна дата. Формат: РРРР-ММ-ДД."
+    if when < date.today():
+        return None, "Дата перевірки не може бути в минулому."
+    # Бізнес-обмеження 2: в об'єкта немає іншої запланованої перевірки
+    for ins in inspections:
+        if ins.fire_object is obj and ins.status == "запланована":
+            return None, (f"Для об'єкта вже є запланована перевірка "
+                          f"(ID {ins.id}, дата {ins.date}).")
+    # Зміна даних: створюємо перевірку зі статусом «запланована»
+    inspection = Inspection(_next_inspection_id, obj, inspector, when)
+    _next_inspection_id += 1
+    inspections.append(inspection)
+    return inspection, None
+
+
+def schedule_inspection_from_console():
+    if not objects:
+        print("Немає зареєстрованих об'єктів. Спочатку зареєструйте об'єкт.")
+        return
+    print("Об'єкти:")
+    for o in objects:
+        print(" ", o)
+    print("Інспектори:")
+    for i in inspectors:
+        print(" ", i)
+    obj_id = input("ID об'єкта: ").strip()
+    insp_id = input("ID інспектора: ").strip()
+    date_text = input("Дата перевірки (РРРР-ММ-ДД): ").strip()
+    if not obj_id.isdigit() or not insp_id.isdigit():
+        print("Помилка: ID мають бути цілими числами.")
+        return
+    inspection, error = schedule_inspection(int(obj_id), int(insp_id), date_text)
+    if error:
+        print("Перевірку не заплановано:", error)
+    else:
+        print("Перевірку заплановано успішно:")
+        print(inspection)

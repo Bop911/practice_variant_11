@@ -21,3 +21,19 @@ class Inspector:
 
     def __str__(self):
         return f"[ID {self.id}] {self.full_name} ({self.rank})"
+
+
+class Inspection:
+    """Перевірка пожежного об'єкта інспектором."""
+
+    def __init__(self, inspection_id, fire_object, inspector, date):
+        self.id = inspection_id
+        self.fire_object = fire_object
+        self.inspector = inspector
+        self.date = date
+        self.status = "запланована"
+
+    def __str__(self):
+        return (f"[ID {self.id}] об'єкт: {self.fire_object.name} | "
+                f"інспектор: {self.inspector.full_name} | "
+                f"дата: {self.date} | статус: {self.status}")
