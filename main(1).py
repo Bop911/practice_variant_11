@@ -1,58 +1,39 @@
-"""Система обліку перевірок пожежної безпеки."""
-
-import importlib
-services = importlib.import_module("services(1)")
-
-PROGRAM_NAME = "Система обліку перевірок пожежної безпеки"
-VARIANT = 11
-AUTHOR = "Семкулич Володимир Михайлович"
-
-MENU = {
-    "1": ("Зареєструвати об'єкт", services.add_object),
-    "2": ("Переглянути список об'єктів", services.show_objects),
-    "3": ("Знайти об'єкт", services.find_object),
-    "4": ("Запланувати перевірку", services.plan_inspection),
-    "5": ("Зафіксувати порушення", services.register_violation),
-    "6": ("Звіт про прострочені порушення", services.show_overdue_violations),
-}
-EXIT_KEY = "0"
+"""Консольне меню програми обліку пожежних об'єктів."""
+import importlib.util
+import os
 
 
-def show_header():
-    print("=" * 50)
-    print(PROGRAM_NAME)
-    print(f"Варіант: {VARIANT}")
-    print(f"Автор: {AUTHOR}")
-    print("=" * 50)
+def _load(filename, name):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def show_menu():
-    print("\nМеню:")
-    for key, (title, _) in MENU.items():
-        print(f"{key}. {title}")
-    print(f"{EXIT_KEY}. Вихід")
+services = _load("services(1).py", "services")
+
+
+def print_menu():
+    print("\n=== Облік пожежних об'єктів ===")
+    print("1. Додати об'єкт")
+    print("2. Переглянути список об'єктів")
+    print("0. Вихід")
 
 
 def main():
-    show_header()
     while True:
-        show_menu()
-        try:
-            choice = input("Оберіть пункт меню: ").strip()
-        except (EOFError, KeyboardInterrupt):
-            print()
+        print_menu()
+        choice = input("Оберіть пункт меню: ").strip()
+        if choice == "1":
+            services.add_object_from_console()
+        elif choice == "2":
+            services.show_objects()
+        elif choice == "0":
+            print("До побачення!")
             break
-
-        if choice == EXIT_KEY:
-            break
-
-        if choice in MENU:
-            _, action = MENU[choice]
-            action()
         else:
-            print(f"Неправильний пункт меню. Введіть число від 0 до {len(MENU)}.")
-
-    print("Роботу програми завершено.")
+            print("Неправильний пункт меню.")
 
 
 if __name__ == "__main__":

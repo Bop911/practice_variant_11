@@ -1,70 +1,46 @@
-"""Функції системи та приклади використання класів."""
-
-import importlib
-from datetime import date
-
-models = importlib.import_module("models(1)")
-
-NOT_IMPLEMENTED = "Функція буде реалізована пізніше"
+"""Логіка роботи з об'єктами: зберігання у списку Python, додавання, перегляд."""
+import importlib.util
+import os
 
 
-def add_object():
-    print(NOT_IMPLEMENTED)
+def _load(filename, name):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+FireObject = _load("models(1).py", "models").FireObject
+
+objects = []      # сховище об'єктів (список Python)
+_next_id = 1      # лічильник ідентифікаторів
+
+
+def add_object(name, address, risk_level):
+    """Створює об'єкт з унікальним ID і додає його до списку."""
+    global _next_id
+    obj = FireObject(_next_id, name, address, risk_level)
+    _next_id += 1
+    objects.append(obj)
+    return obj
+
+
+def add_object_from_console():
+    name = input("Назва об'єкта: ").strip()
+    address = input("Адреса: ").strip()
+    risk_level = input("Рівень ризику (низький/середній/високий): ").strip()
+    if not name or not address or not risk_level:
+        print("Помилка: усі поля мають бути заповнені.")
+        return
+    obj = add_object(name, address, risk_level)
+    print(f"Об'єкт додано. Присвоєно ID: {obj.id}")
 
 
 def show_objects():
-    print(NOT_IMPLEMENTED)
-
-
-def find_object():
-    print(NOT_IMPLEMENTED)
-
-
-def plan_inspection():
-    print(NOT_IMPLEMENTED)
-
-
-def register_violation():
-    print(NOT_IMPLEMENTED)
-
-
-def show_overdue_violations():
-    print(NOT_IMPLEMENTED)
-
-
-def demo():
-    """Створює приклади об'єктів і викликає їхні методи."""
-    objects = []
-    inspectors = []
-
-    school = models.FireObject(1, "Ліцей №1", "вул. Шевченка, 10",
-                               "Міська рада", "високий")
-    shop = models.FireObject(2, "Магазин «Продукти»", "вул. Франка, 5",
-                             "ФОП Іваненко І. І.", "середній")
-    inspector = models.Inspector(1, "Петренко Олег Іванович",
-                                 "інспектор", "0501234567")
-
-    print("Реєстрація ліцею:", school.register(objects))
-    print("Реєстрація магазину:", shop.register(objects))
-    print("Повторна реєстрація ліцею:", school.register(objects))
-    print("Реєстрація інспектора:", inspector.register(inspectors))
-
-    print(school)
-    print(shop)
-    print(inspector)
-
-    shop.update(category_risk="низький")
-    print("Після оновлення:", shop)
-
-    print("Пошук «шевченка»:")
-    for item in objects:
-        if item.find("шевченка"):
-            print(item)
-
-    print("Інспектор вільний сьогодні:", inspector.is_free(date.today()))
-    print("Магазин видалено:", shop.delete(objects))
-    print("Залишилося об'єктів:", len(objects))
-
-
-if __name__ == "__main__":
-    demo()
+    if not objects:
+        print("Список об'єктів порожній.")
+        return
+    print("Список об'єктів:")
+    for obj in objects:
+        print(obj)
