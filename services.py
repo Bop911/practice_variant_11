@@ -305,20 +305,27 @@ def cancel_inspection_from_console():
 
 # ===== День 13: пошук об'єктів =====
 
-def search_objects(query):
-    """Пошук за частиною назви без урахування регістру. Повертає список."""
-    q = " ".join(query.split()).casefold()
-    if not q:
-        return []
-    return [o for o in objects if q in o.name.casefold()]
+_strategies = _load("search_strategies.py", "search_strategies")
+
+
+def search_objects(query, strategy=None):
+    """Пошук об'єктів. За замовчуванням критерій — назва (патерн Strategy)."""
+    strategy = strategy or _strategies.NameSearch()
+    return _strategies.ObjectSearcher(strategy).search(objects, query)
 
 
 def search_objects_from_console():
-    query = " ".join(input("Введіть частину назви: ").split())
+    print("Шукати за: 1 - назвою, 2 - адресою, 3 - рівнем ризику")
+    choice = input("Оберіть критерій: ").strip()
+    strategy = _strategies.STRATEGIES.get(choice)
+    if strategy is None:
+        print("Помилка: невідомий критерій пошуку.")
+        return
+    query = " ".join(input(strategy.prompt).split())
     if not query:
         print("Помилка: запит не може бути порожнім.")
         return
-    found = search_objects(query)
+    found = search_objects(query, strategy)
     if not found:
         print(f"За запитом «{query}» нічого не знайдено.")
         return
