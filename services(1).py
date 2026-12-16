@@ -44,3 +44,72 @@ def show_objects():
     print("Список об'єктів:")
     for obj in objects:
         print(obj)
+
+
+RISK_LEVELS = ("низький", "середній", "високий")
+
+
+def find_object(obj_id):
+    """Пошук об'єкта за ID. Повертає об'єкт або None."""
+    for obj in objects:
+        if obj.id == obj_id:
+            return obj
+    return None
+
+
+def _ask_id():
+    text = input("Введіть ID об'єкта: ").strip()
+    if not text.isdigit():
+        print("Помилка: ID має бути цілим числом.")
+        return None
+    obj = find_object(int(text))
+    if obj is None:
+        print(f"Об'єкт з ID {text} не знайдено.")
+    return obj
+
+
+def find_object_from_console():
+    obj = _ask_id()
+    if obj:
+        print(obj)
+
+
+def edit_object_from_console():
+    """Редагування дозволених атрибутів (ID змінювати не можна)."""
+    obj = _ask_id()
+    if obj is None:
+        return
+    print("Поточні дані:", obj)
+    print("Залиште поле порожнім, щоб не змінювати його.")
+    name = input(f"Нова назва [{obj.name}]: ").strip()
+    address = input(f"Нова адреса [{obj.address}]: ").strip()
+    risk = input(f"Новий рівень ризику [{obj.risk_level}]: ").strip().lower()
+    if risk and risk not in RISK_LEVELS:
+        print("Помилка: рівень ризику має бути: " + ", ".join(RISK_LEVELS)
+              + ". Зміни не збережено.")
+        return
+    if name:
+        obj.name = name
+    if address:
+        obj.address = address
+    if risk:
+        obj.risk_level = risk
+    print("Об'єкт оновлено:", obj)
+
+
+def delete_object_from_console():
+    obj = _ask_id()
+    if obj is None:
+        return
+    # Бізнес-правило: об'єкт з високим ризиком не можна видаляти.
+    if obj.risk_level == "високий":
+        print("Видалення заборонено: об'єкт має високий рівень ризику. "
+              "Спочатку змініть рівень ризику через редагування.")
+        return
+    print("Буде видалено:", obj)
+    answer = input("Підтвердити видалення? (так/ні): ").strip().lower()
+    if answer == "так":
+        objects.remove(obj)
+        print("Об'єкт видалено.")
+    else:
+        print("Видалення скасовано.")

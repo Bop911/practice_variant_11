@@ -15,9 +15,15 @@ services = _load("services(1).py", "services")
 
 
 def print_menu():
-    print("\n=== Облік пожежних об'єктів ===")
-    print("1. Додати об'єкт")
+    print("\nМеню:")
+    print("1. Зареєструвати об'єкт")
     print("2. Переглянути список об'єктів")
+    print("3. Знайти об'єкт")
+    print("4. Запланувати перевірку")
+    print("5. Зафіксувати порушення")
+    print("6. Звіт про прострочені порушення")
+    print("7. Редагувати об'єкт")
+    print("8. Видалити об'єкт")
     print("0. Вихід")
 
 
@@ -29,11 +35,19 @@ def main():
             services.add_object_from_console()
         elif choice == "2":
             services.show_objects()
+        elif choice == "3":
+            services.find_object_from_console()
+        elif choice == "7":
+            services.edit_object_from_console()
+        elif choice == "8":
+            services.delete_object_from_console()
+        elif choice in ("4", "5", "6"):
+            print("Функція буде реалізована пізніше")
         elif choice == "0":
-            print("До побачення!")
+            print("Роботу програми завершено.")
             break
         else:
-            print("Неправильний пункт меню.")
+            print("Неправильний пункт меню")
 
 
 if __name__ == "__main__":
