@@ -184,3 +184,37 @@ def schedule_inspection_from_console():
     else:
         print("Перевірку заплановано успішно:")
         print(inspection)
+
+
+def complete_inspection(inspection_id, result_text):
+    """Завершення перевірки: запланована -> проведена. Повертає (перевірка, помилка)."""
+    inspection = next((i for i in inspections if i.id == inspection_id), None)
+    if inspection is None:
+        return None, f"Перевірку з ID {inspection_id} не знайдено."
+    if inspection.status == "проведена":
+        return None, "Перевірку вже завершено, повторне завершення неможливе."
+    if inspection.status != "запланована":
+        return None, f"Перевірку зі статусом «{inspection.status}» завершити не можна."
+    inspection.status = "проведена"
+    inspection.result = result_text or "без коментаря"
+    return inspection, None
+
+
+def complete_inspection_from_console():
+    if not inspections:
+        print("Перевірок ще немає. Спочатку заплануйте перевірку (пункт 4).")
+        return
+    print("Перевірки:")
+    for i in inspections:
+        print(" ", i)
+    text = input("ID перевірки для завершення: ").strip()
+    if not text.isdigit():
+        print("Помилка: ID має бути цілим числом.")
+        return
+    result_text = input("Результат перевірки (можна залишити порожнім): ").strip()
+    inspection, error = complete_inspection(int(text), result_text)
+    if error:
+        print("Перевірку не завершено:", error)
+    else:
+        print("Перевірку завершено. Статус:", inspection.status)
+        print("Результат:", inspection.result)

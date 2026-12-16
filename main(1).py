@@ -24,6 +24,7 @@ def print_menu():
     print("6. Звіт про прострочені порушення")
     print("7. Редагувати об'єкт")
     print("8. Видалити об'єкт")
+    print("9. Завершити перевірку")
     print("0. Вихід")
 
 
@@ -43,6 +44,8 @@ def main():
             services.delete_object_from_console()
         elif choice == "4":
             services.schedule_inspection_from_console()
+        elif choice == "9":
+            services.complete_inspection_from_console()
         elif choice in ("5", "6"):
             print("Функція буде реалізована пізніше")
         elif choice == "0":
