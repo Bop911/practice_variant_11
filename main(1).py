@@ -25,6 +25,7 @@ def print_menu():
     print("7. Редагувати об'єкт")
     print("8. Видалити об'єкт")
     print("9. Завершити перевірку")
+    print("10. Скасувати перевірку")
     print("0. Вихід")
 
 
@@ -32,7 +33,9 @@ def main():
     while True:
         print_menu()
         choice = input("Оберіть пункт меню: ").strip()
-        if choice == "1":
+        if choice == "":
+            print("Помилка: пункт меню не обрано.")
+        elif choice == "1":
             services.add_object_from_console()
         elif choice == "2":
             services.show_objects()
@@ -46,6 +49,8 @@ def main():
             services.schedule_inspection_from_console()
         elif choice == "9":
             services.complete_inspection_from_console()
+        elif choice == "10":
+            services.cancel_inspection_from_console()
         elif choice in ("5", "6"):
             print("Функція буде реалізована пізніше")
         elif choice == "0":
@@ -56,4 +61,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        # Ctrl+C або закритий ввід: коректне завершення без помилки
+        print("\nРоботу програми перервано користувачем.")

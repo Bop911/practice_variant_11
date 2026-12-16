@@ -38,12 +38,45 @@ def add_object(name, address, risk_level):
     return obj
 
 
+RISK_LEVELS = ("низький", "середній", "високий")
+
+
+def validate_fields(name=None, address=None, risk=None, exclude=None):
+    """Перевіряє поля об'єкта. Повертає текст помилки або None.
+    None як значення означає «поле не перевіряти»."""
+    if name is not None:
+        if not name:
+            return "Назва не може бути порожньою."
+        if not 2 <= len(name) <= 100:
+            return "Назва має містити від 2 до 100 символів."
+    if address is not None:
+        if not address:
+            return "Адреса не може бути порожньою."
+        if not 5 <= len(address) <= 150:
+            return "Адреса має містити від 5 до 150 символів."
+    if risk is not None:
+        if not risk:
+            return "Рівень ризику не може бути порожнім."
+        if risk not in RISK_LEVELS:
+            return "Рівень ризику має бути: " + ", ".join(RISK_LEVELS) + "."
+    return None
+
+
+def _is_duplicate(name, address, exclude=None):
+    return any(o is not exclude and o.name.lower() == name.lower()
+               and o.address.lower() == address.lower() for o in objects)
+
+
 def add_object_from_console():
-    name = input("Назва об'єкта: ").strip()
-    address = input("Адреса: ").strip()
-    risk_level = input("Рівень ризику (низький/середній/високий): ").strip()
-    if not name or not address or not risk_level:
-        print("Помилка: усі поля мають бути заповнені.")
+    name = " ".join(input("Назва об'єкта: ").split())
+    address = " ".join(input("Адреса: ").split())
+    risk_level = input("Рівень ризику (низький/середній/високий): ").strip().lower()
+    error = validate_fields(name, address, risk_level)
+    if error:
+        print("Помилка:", error)
+        return
+    if _is_duplicate(name, address):
+        print("Помилка: об'єкт з такою назвою та адресою вже зареєстровано.")
         return
     obj = add_object(name, address, risk_level)
     print(f"Об'єкт додано. Присвоєно ID: {obj.id}")
@@ -56,9 +89,6 @@ def show_objects():
     print("Список об'єктів:")
     for obj in objects:
         print(obj)
-
-
-RISK_LEVELS = ("низький", "середній", "високий")
 
 
 def find_object(obj_id):
@@ -93,12 +123,17 @@ def edit_object_from_console():
         return
     print("Поточні дані:", obj)
     print("Залиште поле порожнім, щоб не змінювати його.")
-    name = input(f"Нова назва [{obj.name}]: ").strip()
-    address = input(f"Нова адреса [{obj.address}]: ").strip()
+    name = " ".join(input(f"Нова назва [{obj.name}]: ").split())
+    address = " ".join(input(f"Нова адреса [{obj.address}]: ").split())
     risk = input(f"Новий рівень ризику [{obj.risk_level}]: ").strip().lower()
-    if risk and risk not in RISK_LEVELS:
-        print("Помилка: рівень ризику має бути: " + ", ".join(RISK_LEVELS)
-              + ". Зміни не збережено.")
+    # Порожнє поле = не змінювати, тому перевіряємо лише введені значення
+    error = validate_fields(name or None, address or None, risk or None)
+    if error:
+        print("Помилка:", error, "Зміни не збережено.")
+        return
+    if _is_duplicate(name or obj.name, address or obj.address, exclude=obj):
+        print("Помилка: об'єкт з такою назвою та адресою вже існує. "
+              "Зміни не збережено.")
         return
     if name:
         obj.name = name
