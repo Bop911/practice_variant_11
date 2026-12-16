@@ -26,6 +26,9 @@ def print_menu():
     print("8. Видалити об'єкт")
     print("9. Завершити перевірку")
     print("10. Скасувати перевірку")
+    print("10. Скасувати перевірку")
+    print("11. Пошук об'єктів за назвою")
+    print("12. Завантажити демо-дані")
     print("0. Вихід")
 
 
@@ -51,6 +54,10 @@ def main():
             services.complete_inspection_from_console()
         elif choice == "10":
             services.cancel_inspection_from_console()
+        elif choice == "11":
+            services.search_objects_from_console()
+        elif choice == "12":
+            services.load_demo_data()
         elif choice in ("5", "6"):
             print("Функція буде реалізована пізніше")
         elif choice == "0":

@@ -301,3 +301,46 @@ def cancel_inspection_from_console():
         print("Перевірку не скасовано:", error)
     else:
         print("Перевірку скасовано. Статус:", inspection.status)
+
+
+# ===== День 13: пошук об'єктів =====
+
+def search_objects(query):
+    """Пошук за частиною назви без урахування регістру. Повертає список."""
+    q = " ".join(query.split()).casefold()
+    if not q:
+        return []
+    return [o for o in objects if q in o.name.casefold()]
+
+
+def search_objects_from_console():
+    query = " ".join(input("Введіть частину назви: ").split())
+    if not query:
+        print("Помилка: запит не може бути порожнім.")
+        return
+    found = search_objects(query)
+    if not found:
+        print(f"За запитом «{query}» нічого не знайдено.")
+        return
+    print(f"Знайдено: {len(found)}")
+    for obj in found:
+        print(obj)
+
+
+DEMO_OBJECTS = [
+    ("Склад Прикарпаття", "вул. Незалежності, 10", "високий"),
+    ("Школа №5", "вул. Шкільна, 3", "середній"),
+    ("Торговий центр Арсен", "вул. Гетьмана Мазепи, 142", "високий"),
+    ("Склад будматеріалів", "вул. Промислова, 7", "середній"),
+    ("Аптека Здоров'я", "вул. Чорновола, 25", "низький"),
+]
+
+
+def load_demo_data():
+    """Додає демонстраційні об'єкти (дублікати пропускаються)."""
+    added = 0
+    for name, address, risk in DEMO_OBJECTS:
+        if not _is_duplicate(name, address):
+            add_object(name, address, risk)
+            added += 1
+    print(f"Демо-дані: додано об'єктів — {added}.")
