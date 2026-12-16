@@ -1,4 +1,4 @@
-"""Класи предметної області: пожежний об'єкт та інспектор."""
+"""Класи предметної області: пожежний об'єкт, інспектор, перевірка."""
 
 
 class FireObject:
@@ -32,6 +32,7 @@ class Inspection:
         self.inspector = inspector
         self.date = date
         self.status = "запланована"
+        self.result = None  # заповнюється при завершенні перевірки
 
     def __str__(self):
         return (f"[ID {self.id}] об'єкт: {self.fire_object.name} | "

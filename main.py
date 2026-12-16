@@ -1,34 +1,27 @@
 """Консольне меню програми обліку пожежних об'єктів."""
-import importlib.util
-import os
+import console
 
-
-def _load(filename, name):
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-services = _load("services.py", "services")
+# Пункт меню -> (підпис, обробник). None — функція ще не реалізована.
+MENU = {
+    "1": ("Зареєструвати об'єкт", console.add_object),
+    "2": ("Переглянути список об'єктів", console.show_objects),
+    "3": ("Знайти об'єкт за ID", console.find_object),
+    "4": ("Запланувати перевірку", console.schedule_inspection),
+    "5": ("Зафіксувати порушення", None),
+    "6": ("Звіт про прострочені порушення", None),
+    "7": ("Редагувати об'єкт", console.edit_object),
+    "8": ("Видалити об'єкт", console.delete_object),
+    "9": ("Завершити перевірку", console.complete_inspection),
+    "10": ("Скасувати перевірку", console.cancel_inspection),
+    "11": ("Пошук об'єктів (назва / адреса / ризик)", console.search_objects),
+    "12": ("Завантажити демо-дані", console.load_demo_data),
+}
 
 
 def print_menu():
     print("\nМеню:")
-    print("1. Зареєструвати об'єкт")
-    print("2. Переглянути список об'єктів")
-    print("3. Знайти об'єкт")
-    print("4. Запланувати перевірку")
-    print("5. Зафіксувати порушення")
-    print("6. Звіт про прострочені порушення")
-    print("7. Редагувати об'єкт")
-    print("8. Видалити об'єкт")
-    print("9. Завершити перевірку")
-    print("10. Скасувати перевірку")
-    print("10. Скасувати перевірку")
-    print("11. Пошук об'єктів за назвою")
-    print("12. Завантажити демо-дані")
+    for key, (title, _) in MENU.items():
+        print(f"{key}. {title}")
     print("0. Вихід")
 
 
@@ -38,33 +31,17 @@ def main():
         choice = input("Оберіть пункт меню: ").strip()
         if choice == "":
             print("Помилка: пункт меню не обрано.")
-        elif choice == "1":
-            services.add_object_from_console()
-        elif choice == "2":
-            services.show_objects()
-        elif choice == "3":
-            services.find_object_from_console()
-        elif choice == "7":
-            services.edit_object_from_console()
-        elif choice == "8":
-            services.delete_object_from_console()
-        elif choice == "4":
-            services.schedule_inspection_from_console()
-        elif choice == "9":
-            services.complete_inspection_from_console()
-        elif choice == "10":
-            services.cancel_inspection_from_console()
-        elif choice == "11":
-            services.search_objects_from_console()
-        elif choice == "12":
-            services.load_demo_data()
-        elif choice in ("5", "6"):
-            print("Функція буде реалізована пізніше")
         elif choice == "0":
             print("Роботу програми завершено.")
             break
-        else:
+        elif choice not in MENU:
             print("Неправильний пункт меню")
+        else:
+            handler = MENU[choice][1]
+            if handler is None:
+                print("Функція буде реалізована пізніше")
+            else:
+                handler()
 
 
 if __name__ == "__main__":
