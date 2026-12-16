@@ -186,17 +186,47 @@ def schedule_inspection_from_console():
         print(inspection)
 
 
+# Стани перевірки та дозволені переходи між ними
+ALLOWED_TRANSITIONS = {
+    "запланована": {"проведена", "скасована"},
+    "проведена": set(),    # кінцевий стан
+    "скасована": set(),    # кінцевий стан
+}
+
+
+def change_status(inspection, new_status):
+    """Єдине місце зміни статусу. Повертає текст помилки або None."""
+    old = inspection.status
+    if new_status not in ALLOWED_TRANSITIONS.get(old, set()):
+        return f"Перехід «{old}» -> «{new_status}» заборонено."
+    inspection.status = new_status
+    return None
+
+
+def _find_inspection(inspection_id):
+    return next((i for i in inspections if i.id == inspection_id), None)
+
+
 def complete_inspection(inspection_id, result_text):
     """Завершення перевірки: запланована -> проведена. Повертає (перевірка, помилка)."""
-    inspection = next((i for i in inspections if i.id == inspection_id), None)
+    inspection = _find_inspection(inspection_id)
     if inspection is None:
         return None, f"Перевірку з ID {inspection_id} не знайдено."
-    if inspection.status == "проведена":
-        return None, "Перевірку вже завершено, повторне завершення неможливе."
-    if inspection.status != "запланована":
-        return None, f"Перевірку зі статусом «{inspection.status}» завершити не можна."
-    inspection.status = "проведена"
+    error = change_status(inspection, "проведена")
+    if error:
+        return None, error
     inspection.result = result_text or "без коментаря"
+    return inspection, None
+
+
+def cancel_inspection(inspection_id):
+    """Скасування перевірки: запланована -> скасована."""
+    inspection = _find_inspection(inspection_id)
+    if inspection is None:
+        return None, f"Перевірку з ID {inspection_id} не знайдено."
+    error = change_status(inspection, "скасована")
+    if error:
+        return None, error
     return inspection, None
 
 
@@ -218,3 +248,21 @@ def complete_inspection_from_console():
     else:
         print("Перевірку завершено. Статус:", inspection.status)
         print("Результат:", inspection.result)
+
+
+def cancel_inspection_from_console():
+    if not inspections:
+        print("Перевірок ще немає. Спочатку заплануйте перевірку (пункт 4).")
+        return
+    print("Перевірки:")
+    for i in inspections:
+        print(" ", i)
+    text = input("ID перевірки для скасування: ").strip()
+    if not text.isdigit():
+        print("Помилка: ID має бути цілим числом.")
+        return
+    inspection, error = cancel_inspection(int(text))
+    if error:
+        print("Перевірку не скасовано:", error)
+    else:
+        print("Перевірку скасовано. Статус:", inspection.status)
