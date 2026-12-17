@@ -177,3 +177,47 @@ def search_objects():
     print(f"Знайдено: {len(found)}")
     for obj in found:
         print(obj)
+
+
+# ===== Порушення =====
+
+def record_violation():
+    done = [i for i in services.inspections if i.status == "проведена"]
+    if not done:
+        print("Немає проведених перевірок. Спочатку завершіть перевірку (пункт 9).")
+        return
+    print("Проведені перевірки:")
+    for i in done:
+        print(" ", i)
+    inspection_id = _read_id("ID перевірки: ")
+    if inspection_id is None:
+        return
+    description = _read_text("Опис порушення: ")
+    regulation_ref = _read_text("Посилання на норму (можна залишити порожнім): ")
+    deadline = input("Строк усунення (РРРР-ММ-ДД): ").strip()
+    violation, error = services.register_violation(
+        inspection_id, description, regulation_ref, deadline)
+    if error:
+        print("Порушення не зафіксовано:", error)
+    else:
+        print("Порушення зафіксовано:")
+        print(violation)
+
+
+def show_overdue_report():
+    text = input("Звіт станом на дату (РРРР-ММ-ДД, Enter - сьогодні): ").strip()
+    on_date = None
+    if text:
+        on_date, error = services.parse_date(text)
+        if error:
+            print("Помилка:", error)
+            return
+    rows = services.overdue_violations(on_date)
+    if not rows:
+        print("Прострочених порушень немає.")
+        return
+    print(f"Прострочені порушення: {len(rows)}")
+    for v, days in rows:
+        print(v)
+        print(f"   прострочено днів: {days}")
+

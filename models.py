@@ -1,4 +1,4 @@
-"""Класи предметної області: пожежний об'єкт, інспектор, перевірка."""
+"""Класи предметної області: пожежний об'єкт, інспектор, перевірка, порушення."""
 
 
 class FireObject:
@@ -38,3 +38,23 @@ class Inspection:
         return (f"[ID {self.id}] об'єкт: {self.fire_object.name} | "
                 f"інспектор: {self.inspector.full_name} | "
                 f"дата: {self.date} | статус: {self.status}")
+
+
+class Violation:
+    """Порушення, виявлене під час проведеної перевірки."""
+
+    def __init__(self, violation_id, inspection, description, regulation_ref, deadline):
+        self.id = violation_id
+        self.inspection = inspection
+        self.description = description
+        self.regulation_ref = regulation_ref  # посилання на норму (може бути порожнім)
+        self.deadline = deadline              # строк усунення (date)
+        self.status = "виявлено"
+        self.fixed_date = None
+
+    def __str__(self):
+        ref = f" | норма: {self.regulation_ref}" if self.regulation_ref else ""
+        return (f"[ID {self.id}] перевірка {self.inspection.id}, об'єкт: "
+                f"{self.inspection.fire_object.name} | {self.description}{ref} "
+                f"| строк усунення: {self.deadline} | статус: {self.status}")
+

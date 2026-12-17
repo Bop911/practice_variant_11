@@ -5,7 +5,7 @@
 """
 from datetime import date, datetime
 
-from models import FireObject, Inspector, Inspection
+from models import FireObject, Inspector, Inspection, Violation
 from search_strategies import NameSearch, ObjectSearcher
 
 RISK_LEVELS = ("низький", "середній", "високий")
@@ -35,6 +35,8 @@ inspectors = [
 ]
 inspections = []
 _next_inspection_id = 1
+violations = []
+_next_violation_id = 1
 
 
 # ===== Об'єкти =====
@@ -114,6 +116,9 @@ def check_deletable(obj):
     if any(i.fire_object is obj and i.status == "запланована"
            for i in inspections):
         return "для об'єкта є запланована перевірка."
+    if any(v.inspection.fire_object is obj and v.status != "усунено"
+           for v in violations):
+        return "для об'єкта є неусунені порушення."
     return None
 
 
@@ -192,6 +197,67 @@ def cancel_inspection(inspection_id):
     if error:
         return None, error
     return inspection, None
+
+
+# ===== Порушення =====
+
+def parse_date(text):
+    """Розбирає дату РРРР-ММ-ДД. Повертає (date, помилка)."""
+    try:
+        return datetime.strptime(text, "%Y-%m-%d").date(), None
+    except ValueError:
+        return None, "Некоректна дата. Формат: РРРР-ММ-ДД."
+
+
+def validate_violation_fields(description, regulation_ref):
+    """Перевіряє текстові поля порушення. Повертає текст помилки або None."""
+    if not description:
+        return "Опис порушення не може бути порожнім."
+    if not 5 <= len(description) <= 300:
+        return "Опис порушення має містити від 5 до 300 символів."
+    if len(regulation_ref) > 100:
+        return "Посилання на норму має містити не більше 100 символів."
+    return None
+
+
+def register_violation(inspection_id, description, regulation_ref, deadline_text):
+    """Фіксація порушення (FR-6, BR-4, BR-5). Повертає (порушення, помилка)."""
+    global _next_violation_id
+    inspection = find_inspection(inspection_id)
+    if inspection is None:
+        return None, f"Перевірку з ID {inspection_id} не знайдено."
+    if inspection.status != "проведена":
+        return None, (f"Порушення можна фіксувати лише в проведеній перевірці "
+                      f"(поточний статус: «{inspection.status}»).")
+    error = validate_violation_fields(description, regulation_ref)
+    if error:
+        return None, error
+    deadline, error = parse_date(deadline_text)
+    if error:
+        return None, error
+    if deadline < inspection.date:
+        return None, (f"Строк усунення не може бути раніше за дату перевірки "
+                      f"({inspection.date}).")
+    violation = Violation(_next_violation_id, inspection, description,
+                          regulation_ref, deadline)
+    _next_violation_id += 1
+    violations.append(violation)
+    return violation, None
+
+
+def overdue_violations(on_date=None):
+    """Звіт (FR-8): неусунені порушення, строк яких минув станом на on_date.
+
+    Повертає список пар (порушення, кількість днів прострочення).
+    Статус таких порушень автоматично стає «прострочено».
+    """
+    today = on_date or date.today()
+    result = []
+    for v in violations:
+        if v.status != "усунено" and v.deadline < today:
+            v.status = "прострочено"
+            result.append((v, (today - v.deadline).days))
+    return result
 
 
 # ===== Пошук (патерн Strategy, див. search_strategies.py) =====
